@@ -102,6 +102,28 @@ app.delete('/movies/:id', async (req, res) => {
     res.status(200).send()
 })
 
+app.get('/movies/:genreName', async (req, res) => {
+    try {
+        const moviesFilterByGenreName = await prisma.movie.findMany({
+            where: {
+                genres: {
+                    name: {
+                        equals: req.params.genreName,
+                        mode: 'insensitive',
+                    },
+                },
+            },
+            include: {
+                genres: true,
+                languages: true,
+            },
+        })
+        res.status(200).send(moviesFilterByGenreName)
+    } catch (error) {
+        res.status(500).send({ message: 'Falha ao filtrar filmes por gênero' })
+    }
+})
+
 app.listen(port, () => {
     console.log(`Servidor em execução em http://localhost:${port}`)
 })
